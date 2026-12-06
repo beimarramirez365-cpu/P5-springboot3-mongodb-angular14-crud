@@ -51,7 +51,7 @@ services:
   # -------------------------------------------------------------
   frontend:
     build:
-      context: ./frontend
+      context: ./frontend/crud-application
       dockerfile: Dockerfile
     container_name: angular-frontend
     restart: always

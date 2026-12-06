@@ -1,8 +1,8 @@
 FROM node:16 AS build
 WORKDIR /app
-COPY frontend/crud-application/package*.json ./
+COPY package*.json ./
 RUN npm install
-COPY frontend/crud-application/ .
+COPY . .
 RUN npm run build -- --configuration production
 
 FROM nginx:alpine
