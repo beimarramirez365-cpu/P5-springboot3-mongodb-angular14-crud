@@ -12,12 +12,12 @@ jobs:
       - name: Checkout code
         uses: actions/checkout@v4
 
-      - name: Test Backend (Maven)
+      - name: Test Backend
         run: |
           cd backend/crud-application
-          mvn test
+          /ruta/real/a/mvn test
 
-      - name: Test Frontend (npm)
+      - name: Test Frontend
         run: |
           cd frontend/crud-application
           npm ci
