@@ -5,6 +5,9 @@ on:
     branches: [ "main", "master" ]
   workflow_dispatch:
 
+env:
+  DOCKER_CONFIG: ${{ runner.temp }}/.docker
+
 jobs:
   test:
     runs-on: self-hosted
@@ -17,7 +20,7 @@ jobs:
           test -f backend/crud-application/pom.xml
           echo "Backend structure OK"
 
-      - name: Verify Frontend 
+      - name: Verify Frontend   
         run: |
           cd frontend/crud-application
           test -f package.json
