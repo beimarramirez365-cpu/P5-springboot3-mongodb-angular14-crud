@@ -35,11 +35,10 @@ services:
 
   frontend:
     build:
-      context: ./frontend/crud-application
+      context: ./frontend
       dockerfile: Dockerfile
     container_name: angular-frontend
     restart: always
-    command: ["npx", "ng", "serve", "--host", "0.0.0.0", "--port", "80", "--disable-host-check"]
     ports:
       - "4200:80"
     depends_on:

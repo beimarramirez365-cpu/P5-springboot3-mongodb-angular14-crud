@@ -1,8 +1,8 @@
 FROM node:16 AS build
 WORKDIR /app
-COPY package*.json ./
+COPY crud-application/package*.json ./
 RUN npm install
-COPY . .
+COPY crud-application/ .
 RUN npm run build -- --configuration production
 
 FROM nginx:alpine
