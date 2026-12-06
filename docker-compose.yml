@@ -1,0 +1,73 @@
+version: '3.8'
+
+services:
+  # -------------------------------------------------------------
+  # 1. Base de datos: MongoDB 7.0
+  # -------------------------------------------------------------
+  mongodb:
+    image: mongo:7.0
+    container_name: mongodb-container
+    restart: always
+    ports:
+      - "27017:27017"
+    volumes:
+      - mongo_data:/data/db
+    healthcheck:
+      test: ["CMD", "mongosh", "--eval", "db.adminCommand('ping')"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+    networks:
+      - app-network
+
+  # -------------------------------------------------------------
+  # 2. Backend: Spring Boot (Java 17)
+  # -------------------------------------------------------------
+  backend:
+    build:
+      context: ./backend
+      dockerfile: Dockerfile
+    container_name: springboot-backend
+    restart: always
+    ports:
+      - "8080:8080"
+    environment:
+      # Pasa las variables correspondientes a application.properties
+      - DB_HOST=mongodb
+      - DB_PORT=27017
+      - DB_NAME=crud_db
+      # Si mantienes exactamente tus variables anteriores:
+      # - db_url=mongodb
+      # - db_user=27017
+      # - db_password=crud_db
+    depends_on:
+      mongodb:
+        condition: service_healthy
+    networks:
+      - app-network
+
+  # -------------------------------------------------------------
+  # 3. Frontend: Angular 14 (Servido con Nginx en puerto 4200)
+  # -------------------------------------------------------------
+  frontend:
+    build:
+      context: ./frontend
+      dockerfile: Dockerfile
+    container_name: angular-frontend
+    restart: always
+    ports:
+      - "4200:4200"
+    depends_on:
+      - backend
+    networks:
+      - app-network
+
+# ---------------------------------------------------------------
+# Volúmenes y Redes
+# ---------------------------------------------------------------
+volumes:
+  mongo_data:
+
+networks:
+  app-network:
+    driver: bridge

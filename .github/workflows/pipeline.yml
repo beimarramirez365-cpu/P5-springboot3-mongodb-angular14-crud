@@ -1,0 +1,46 @@
+name: CI/CD Spring Boot + MongoDB + Angular
+
+on:
+  push:
+    branches: [ "main", "master" ]
+  workflow_dispatch:
+
+jobs:
+  test:
+    runs-on: self-hosted
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v4
+
+      - name: Test Backend (Maven)
+        run: |
+          cd backend/crud-application
+          mvn test
+
+      - name: Test Frontend (npm)
+        run: |
+          cd frontend/crud-application
+          npm ci
+          npm run build -- --configuration production
+
+  build:
+    needs: test
+    runs-on: self-hosted
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v4
+
+      - name: Build Docker images
+        run: docker compose build --pull
+
+  deploy:
+    needs: build
+    runs-on: self-hosted
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v4
+
+      - name: Deploy with Docker Compose
+        run: |
+          docker compose up -d --remove-orphans
+          docker compose ps
